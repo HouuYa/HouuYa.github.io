@@ -7,15 +7,30 @@ export const book = {
   date: '2026-11-25',      // 발행일
   lawDate: '2026-11-25',   // 법령 기준일
   pdf: '/assets/pdfs/신뢰의-설계자들.pdf',
+  pages: 220,
 };
 
+// 10²⁶ 같은 위첨자 글자는 글꼴에 따라 높이가 어긋나므로 <sup>으로 바꿔 보여 준다
+export const withSup = (s: string) =>
+  s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, x => `<sup>${[...x].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')}</sup>`);
+
 export interface TocItem {
-  label?: string;
+  label: string;
   title: string;
   desc?: string;
   slug?: string;
   post?: string;
 }
+
+// 책 소개 첫 화면의 비교표. [답, 덧붙임]. 부록 A의 값과 같아야 한다.
+export const compare: { q: string; href: string; kr: [string, string?]; eu: [string, string?] }[] = [
+  { q: '금지한 AI', href: '/e-3-eu는-10개를-금지했고-한국은-0개다/', kr: ['0개'], eu: ['10개'] },
+  { q: '무겁게 다루는 AI', href: '/e-2-고영향과-고위험은-같은-말인가/', kr: ['10개 영역', '고영향 인공지능'], eu: ['8개 영역', '여기에 제품 내장형을 더해 고위험 AI'] },
+  { q: 'AI 생성물의 기계판독 표시', href: '/e-4-ai가-만든-것임을-밝히는-두-가지-방식/', kr: ['선택'], eu: ['의무'] },
+  { q: '큰 모델의 문턱', href: '/e-6-프론티어의-문턱/', kr: ['10²⁶ 이상', '학습 연산량(FLOPs)'], eu: ['10²⁵ 초과', '학습 연산량(FLOPs)'] },
+  { q: '제재의 상한', href: '/e-7-3천만원-vs-매출-7-그리고-일정의-역설-feat-e-시리즈를-마치며/', kr: ['3천만원', '과태료'], eu: ['매출 7%', '또는 3,500만 유로'] },
+  { q: '본격 적용', href: '/book/b-timeline-2026-2030/', kr: ['2026.07.21', '전면 시행'], eu: ['2027.12.02', '독립형 고위험 AI'] },
+];
 
 export const toc: { part: string; items: TocItem[] }[] = [
   {

@@ -1,8 +1,10 @@
 ---
 // 책 『신뢰의 설계자들』 웹판의 장·부록 쪽
-import PostLayout from '../../layouts/PostLayout.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import BookFonts from '../../components/BookFonts.astro';
 import { getCollection, render } from 'astro:content';
-import { book } from '../../data/book';
+import { book, toc } from '../../data/book';
 
 export async function getStaticPaths() {
   const all = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
@@ -14,7 +16,14 @@ export async function getStaticPaths() {
 
 const { entry, prev, next } = Astro.props;
 const { title, chapter, originalTitle, description } = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+
+const part = toc.find(p => p.items.some(i => i.slug === entry.id))?.part;
+const isAppendix = chapter.startsWith('부록');
+const mark = isAppendix ? chapter.replace('부록 ', '') : chapter.replace('장', '');
+const sections = headings
+  .filter(h => h.depth === 2 && h.slug !== 'footnote-label')
+  .map(h => ({ slug: h.slug, text: h.text.replace(/\s*\(.*\)$/, '') }));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -29,76 +38,743 @@ const jsonLd = {
 };
 ---
 
-<PostLayout
-  title={title}
-  headTitle={`${title} | ${book.title}`}
-  kicker={`『${book.title}』 ${chapter}. ${originalTitle}`}
+<BaseLayout
+  title={`${title} | ${book.title}`}
   description={description}
-  pubDate={book.date}
-  routePath={`book/${entry.id}`}
-  listHref="/book/"
+  type="article"
+  canonicalUrl={`/book/${entry.id}/`}
+  publishedTime={new Date(book.date).toISOString()}
   jsonLd={jsonLd}
 >
-  <div class:list={['book-body', `book-body--${entry.id}`]}>
-    <Content />
-  </div>
+  <BookFonts slot="head" />
+  <Nav />
+  <main class:list={['chapter', `chapter--${entry.id}`, isAppendix && 'chapter--appendix']}>
+    <div class="chapter__grid container">
+      <header class="chapter__head">
+        <p class="chapter__mark" aria-hidden="true">{mark}</p>
+        <div class="chapter__heading">
+          <p class="chapter__crumb"><a href="/book/">{book.title}</a>{part && !isAppendix && <span>{part}</span>}</p>
+          <h1 class="chapter__title">{title}</h1>
+          <p class="chapter__original">{isAppendix ? chapter : `책의 ${chapter}`} 「{originalTitle}」</p>
+          <p class="chapter__summary">{description}</p>
+        </div>
+      </header>
 
-  <aside class="book-note">
-    {book.edition}, 법령 기준일 {book.lawDate}. 이 날짜 뒤에 바뀐 법령은 반영하지 않았습니다.
-    지은이 개인의 해석이며 소속 기관의 공식 입장과 관계없습니다. 법률 자문이 아니므로 실제 판단 전에는 법령 원문을 확인하기 바랍니다.
-  </aside>
+      {sections.length > 1 && (
+        <nav class="chapter__rail" aria-label="이 쪽의 내용">
+          <details open>
+            <summary>이 쪽의 내용</summary>
+            <ol>
+              {sections.map(s => <li><a href={`#${s.slug}`}>{s.text}</a></li>)}
+            </ol>
+          </details>
+        </nav>
+      )}
 
-  <nav class="book-pager" aria-label="책 안에서 이동">
-    {prev && <a href={`/book/${prev.id}/`}>← {prev.data.chapter}. {prev.data.title}</a>}
-    <a href="/book/">책 차례</a>
-    {next && <a href={`/book/${next.id}/`}>{next.data.chapter}. {next.data.title} →</a>}
-  </nav>
-</PostLayout>
+      <article class="chapter__body prose">
+        <Content />
+      </article>
+
+      <footer class="chapter__foot">
+        <p class="chapter__note">
+          {book.edition}, 법령 기준일 {book.lawDate}. 이 날짜 뒤에 바뀐 법령은 반영하지 않았습니다.
+          지은이 개인의 해석이며 소속 기관의 공식 입장과 관계없습니다. 법률 자문이 아니므로 실제 판단 전에는 법령 원문을 확인하기 바랍니다.
+        </p>
+        <nav class="chapter__pager" aria-label="앞뒤 쪽으로 이동">
+          {prev && (
+            <a href={`/book/${prev.id}/`} rel="prev">
+              <span>앞 {prev.data.chapter}</span>{prev.data.title}
+            </a>
+          )}
+          {next ? (
+            <a href={`/book/${next.id}/`} rel="next" class="is-next">
+              <span>다음 {next.data.chapter}</span>{next.data.title}
+            </a>
+          ) : (
+            <a href="/book/" class="is-next"><span>책 소개</span>전체 차례 보기</a>
+          )}
+        </nav>
+      </footer>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // 좁은 화면에서는 목차를 접어 두고, 넓은 화면에서는 지금 읽는 절을 표시한다
+  const rail = document.querySelector<HTMLDetailsElement>('.chapter__rail details');
+  if (rail) {
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const sync = () => { rail.open = wide.matches; };
+    sync();
+    wide.addEventListener('change', sync);
+
+    const links = [...rail.querySelectorAll<HTMLAnchorElement>('a')];
+    const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const mark = () => {
+      let current = -1;
+      targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 160) current = i; });
+      links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    let queued = false;
+    window.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { mark(); queued = false; });
+    }, { passive: true });
+    mark();
+  }
+</script>
 
 <style lang="scss">
   @use '../../styles/tokens' as *;
+  @use '../../styles/book' as *;
 
-  // 표는 좁은 화면에서 글자를 쪼개지 않고 표 안에서 옆으로 민다
-  .book-body :global(.table-scroll) {
-    overflow-x: auto;
-    margin: $spacing-xl 0;
-  }
-
-  .book-body :global(.table-scroll table) {
-    min-width: 560px;
-    margin: 0;
-  }
-
-  .book-body--a-article-mapping-table :global(.table-scroll table) {
-    min-width: 860px;
-  }
-
-  .book-body--a-article-mapping-table :global(td:first-child) {
-    min-width: 96px;
-  }
-
-  .book-body--b-timeline-2026-2030 :global(td:first-child) {
-    min-width: 124px;
-  }
-
-  .book-note {
-    margin-top: $spacing-xxl;
-    padding: $spacing-lg;
-    background: $color-surface-card;
-    border-radius: $rounded-lg;
-    font-size: $text-body-sm-size;
-    line-height: 1.6;
-    color: $color-body;
+  .chapter {
+    background: $color-canvas;
+    padding: $spacing-section 0;
+    font-family: $book-sans;
     word-break: keep-all;
     overflow-wrap: break-word;
+
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid $book-link;
+      outline-offset: 3px;
+    }
+
+    // 왼쪽 열: 장 번호와 목차. 오른쪽 열: 제목과 본문
+    &__grid {
+      display: grid;
+      grid-template-columns: 208px minmax(0, 688px);
+      column-gap: 72px;
+      justify-content: center;
+    }
+
+    &__head {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      padding-bottom: $spacing-xxl;
+      margin-bottom: $spacing-xxl;
+      border-bottom: 1px solid $color-ink;
+    }
+
+    &__mark {
+      font-family: $book-serif;
+      font-size: 128px;
+      font-weight: 400;
+      line-height: 0.8;
+      letter-spacing: -6px;
+      color: $color-primary;
+      margin: $spacing-xs 0 0;
+    }
+
+    &__crumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $spacing-xxs $spacing-md;
+      font-size: $text-body-sm-size;
+      color: $color-muted;
+      margin: 0 0 $spacing-md;
+
+      a {
+        color: $book-link;
+        font-weight: 500;
+      }
+    }
+
+    &__title {
+      font-family: $book-serif;
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.32;
+      letter-spacing: -1.4px;
+      color: $color-ink;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    &__original {
+      margin: $spacing-sm 0 0;
+      font-size: $text-body-sm-size;
+      color: $color-muted;
+    }
+
+    &__summary {
+      margin: $spacing-xl 0 0;
+      font-size: 20px;
+      line-height: 1.7;
+      color: $color-body-strong;
+      text-wrap: pretty;
+    }
+
+    &__rail {
+      grid-column: 1;
+
+      details {
+        position: sticky;
+        top: calc(#{$nav-height} + #{$spacing-xl});
+      }
+
+      summary {
+        list-style: none;
+        font-size: $text-body-sm-size;
+        font-weight: 600;
+        color: $color-ink;
+        margin-bottom: $spacing-sm;
+        cursor: default;
+        pointer-events: none;
+
+        &::-webkit-details-marker { display: none; }
+      }
+
+      ol {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      li { margin: 0; }
+
+      a {
+        display: block;
+        padding: 6px 0 6px $spacing-sm;
+        border-left: 2px solid $color-hairline;
+        font-size: $text-body-sm-size;
+        line-height: 1.5;
+        color: $color-muted;
+
+        &:hover { color: $color-ink; }
+
+        &[aria-current] {
+          border-left-color: $color-primary;
+          color: $color-ink;
+          font-weight: 500;
+        }
+      }
+    }
+
+    &__body,
+    &__foot {
+      grid-column: 2;
+      min-width: 0;
+    }
+
+    &__note {
+      margin: $spacing-xxl 0 0;
+      font-size: $text-body-sm-size;
+      line-height: 1.7;
+      color: $color-muted;
+    }
+
+    &__pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: $spacing-xl;
+      margin-top: $spacing-xl;
+      padding-top: $spacing-lg;
+      border-top: 1px solid $color-ink;
+
+      a {
+        font-family: $book-serif;
+        font-size: $text-title-md-size;
+        font-weight: 500;
+        line-height: 1.5;
+        color: $color-ink;
+
+        &:hover { color: $book-link; }
+      }
+
+      span {
+        display: block;
+        font-family: $book-sans;
+        font-size: $text-body-sm-size;
+        font-weight: 400;
+        color: $color-muted;
+        margin-bottom: $spacing-xxs;
+      }
+
+      .is-next {
+        grid-column: 2;
+        text-align: right;
+      }
+    }
+
+    // 부록은 표가 넓으므로 본문 열을 넓힌다
+    &--appendix &__grid { grid-template-columns: 176px minmax(0, 896px); column-gap: $spacing-xxl; }
+    &--appendix &__title,
+    &--appendix &__summary { max-width: 688px; }
   }
 
-  .book-pager {
+  // 부록 A는 절이 없어 목차가 없다. 표가 전체 폭을 쓴다
+  .chapter--a-article-mapping-table .chapter__body,
+  .chapter--a-article-mapping-table .chapter__foot { grid-column: 1 / -1; }
+
+  .chapter__body {
+    font-size: 17px;
+    line-height: 1.85;
+    color: $color-body;
+
+    :global(p),
+    :global(li) {
+      font-size: inherit;
+      line-height: inherit;
+      color: inherit;
+    }
+
+    :global(p) { margin: 0 0 1.5em; }
+
+    :global(strong) {
+      font-weight: 600;
+      color: $color-ink;
+    }
+
+    :global(a) {
+      color: $book-link;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      white-space: nowrap;   // 본문 링크는 "0-1장"처럼 짧은 장 번호뿐이다
+    }
+
+    :global(h2) {
+      font-family: $book-serif;
+      font-size: 27px;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -0.7px;
+      margin: 2.6em 0 0.9em;
+      scroll-margin-top: calc(#{$nav-height} + #{$spacing-lg});
+      text-wrap: balance;
+    }
+
+    :global(> :first-child),
+    :global(> h2:first-child) { margin-top: 0; }
+
+    :global(ul),
+    :global(ol) {
+      padding-left: 1.4em;
+      margin: 0 0 1.5em;
+    }
+
+    :global(li) { margin-bottom: 0.4em; }
+    :global(li::marker) { color: $color-muted; }
+
+    :global(hr) {
+      width: 64px;
+      margin: 3em 0;
+      border-top-color: $color-ink;
+    }
+
+    :global(blockquote) {
+      margin: 2em 0;
+      padding: 0 0 0 $spacing-lg;
+      border-left: 2px solid $color-primary;
+      font-style: normal;
+      color: $color-body;
+    }
+
+    :global(sup) { font-size: 0.68em; line-height: 0; }
+
+    :global(sup a) {
+      padding: 0 2px;
+      font-size: 12px;
+      text-decoration: none;
+    }
+  }
+
+  // 표: 세로줄을 없애고 가로줄로만 읽게 한다
+  .chapter__body :global(.table-scroll) {
+    margin: 2em 0 2.4em;
+    overflow-x: auto;
+  }
+
+  .chapter__body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.6;
+    border-top: 2px solid $color-ink;
+    border-bottom: 1px solid $color-ink;
+  }
+
+  .chapter__body :global(th),
+  .chapter__body :global(td) {
+    padding: 14px $spacing-md 14px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid $color-hairline;
+  }
+
+  .chapter__body :global(th) {
+    font-weight: 600;
+    color: $color-ink;
+    border-bottom-color: $color-muted-soft;
+  }
+
+  .chapter__body :global(td:first-child) {
+    font-weight: 500;
+    color: $color-ink;
+  }
+
+  .chapter__body :global(td.is-empty) { color: $color-muted-soft; }
+  .chapter--b-timeline-2026-2030 .chapter__body :global(td[data-label='시점']) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    padding-right: $spacing-lg;
+  }
+
+  .chapter--a-article-mapping-table .chapter__body {
+    :global(th:nth-child(1)) { width: 13%; }
+    :global(th:nth-child(2)) { width: 19%; }
+    :global(th:nth-child(3)) { width: 20%; }
+    :global(th:nth-child(5)) { width: 15%; }
+    :global(> p) { max-width: 720px; }
+  }
+
+  .chapter--b-timeline-2026-2030 .chapter__body :global(> p),
+  .chapter--b-timeline-2026-2030 .chapter__body :global(> ul),
+  .chapter--b-timeline-2026-2030 .chapter__body :global(> blockquote) { max-width: 720px; }
+
+  .chapter__body :global(.badge) {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: $rounded-xs;
+    font-size: $text-caption-size;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .chapter__body :global(.badge--done) { background: $color-surface-cream-strong; color: $color-ink; }
+  .chapter__body :global(.badge--wait) { background: $color-canvas; color: $book-link; box-shadow: inset 0 0 0 1px $color-primary; }
+
+  // 13장 관문: 세로선을 따라 내려가고, 멈추는 관문만 어둡게 둔다
+  .chapter__body :global(.gates) {
+    list-style: none;
+    padding: 0;
+    margin: 2.2em 0;
+  }
+
+  .chapter__body :global(.gate) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: $spacing-md;
+    margin: 0;
+    padding-bottom: $spacing-lg;
+  }
+
+  .chapter__body :global(.gate:not(:last-child)::before) {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: $spacing-lg;
+    bottom: -$spacing-lg;
+    border-left: 2px solid $color-primary;
+  }
+
+  .chapter__body :global(.gate__no) {
+    position: relative;
+    align-self: start;
+    margin-top: 14px;
+    padding: 4px 0;
+    background: $color-canvas;
+    text-align: center;
+    font-size: 26px;
+    line-height: 1.2;
+    color: $book-link;
+  }
+
+  .chapter__body :global(.gate__no--text) {
+    margin-top: $spacing-md;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .chapter__body :global(.gate__body) {
+    padding: $spacing-md $spacing-lg;
+    background: $color-surface-card;
+    border-radius: $rounded-lg;
+  }
+
+  .chapter__body :global(.gate__q) {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: $color-ink;
+  }
+
+  .chapter__body :global(.gate__note) {
+    margin: $spacing-xxs 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: $color-muted;
+  }
+
+  .chapter__body :global(.gate__outs) {
+    list-style: none;
+    padding: 0;
+    margin: $spacing-sm 0 0;
+  }
+
+  .chapter__body :global(.gate__out) {
     display: flex;
-    flex-direction: column;
     gap: $spacing-sm;
-    margin-top: $spacing-xl;
+    margin: 0;
+    padding: $spacing-xs 0;
+    border-top: 1px solid $color-surface-cream-strong;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .chapter__body :global(.gate__ans) {
+    flex: 0 0 56px;
+    font-weight: 600;
+    color: $color-ink;
+  }
+
+  .chapter__body :global(.gate__out--long) { flex-direction: column; gap: 0; }
+  .chapter__body :global(.gate__out--long .gate__ans) { flex: none; }
+
+  .chapter__body :global(.gate__out--next) { color: $color-muted; }
+  .chapter__body :global(.gate__out--next .gate__ans) { font-weight: 400; color: $color-muted; }
+
+  .chapter__body :global(.gate--stop .gate__body) { background: $color-surface-dark; }
+  .chapter__body :global(.gate--stop .gate__q),
+  .chapter__body :global(.gate--stop .gate__ans) { color: $color-on-dark; }
+  .chapter__body :global(.gate--stop .gate__out) { color: $color-on-dark; border-top-color: $color-muted; }
+  .chapter__body :global(.gate--stop .gate__out--next),
+  .chapter__body :global(.gate--stop .gate__out--next .gate__ans) { color: $color-on-dark-soft; }
+
+  // 지은이의 해석
+  .chapter__body :global(.further) {
+    margin: 3.6em 0 0;
+    padding: $spacing-xl;
+    background: $color-surface-soft;
+    border-radius: $rounded-lg;
+  }
+
+  .chapter__body :global(.further > :last-child) { margin-bottom: 0; }
+  .chapter__body :global(.further h2) { margin-top: 0; }
+
+  .chapter__body :global(.further__tag) {
+    margin: 0 0 $spacing-xs;
     font-size: $text-body-sm-size;
-    word-break: keep-all;
+    font-weight: 500;
+    color: $book-link;
+  }
+
+  // 장 끝 점검 목록
+  .chapter__body :global(.checklist) {
+    margin: 3.6em 0 0;
+    padding-top: $spacing-lg;
+    border-top: 2px solid $color-ink;
+  }
+
+  .chapter__body :global(.checklist h2) { margin-top: 0; font-size: 22px; }
+
+  .chapter__body :global(.checklist ul) {
+    list-style: none;
+    padding: 0;
+  }
+
+  .chapter__body :global(.checklist li) {
+    position: relative;
+    margin: 0;
+    padding: $spacing-sm 0 $spacing-sm 34px;
+    border-bottom: 1px solid $color-hairline;
+    font-size: 16px;
+    line-height: 1.7;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 17px;
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid $color-muted;
+      border-radius: 3px;
+    }
+  }
+
+  // 용어 사전
+  .chapter__body :global(.term) {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    column-gap: $spacing-xl;
+    padding: $spacing-md 0;
+    border-top: 1px solid $color-hairline;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .chapter__body :global(.term p) { margin: 0; }
+
+  .chapter__body :global(.term__name) {
+    font-weight: 600;
+    color: $color-ink;
+  }
+
+  .chapter__body :global(.term__en) {
+    display: block;
+    font-size: $text-body-sm-size;
+    font-weight: 400;
+    line-height: 1.5;
+    color: $color-muted;
+  }
+
+  // 각주
+  .chapter__body :global(.footnotes) {
+    margin-top: 4em;
+    padding-top: $spacing-lg;
+    border-top: 1px solid $color-hairline;
+  }
+
+  .chapter__body :global(.footnotes h2) {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    margin: 0 0 $spacing-md;
+    font-family: $book-sans;
+    font-size: $text-body-sm-size;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .chapter__body :global(.footnotes li) {
+    margin-bottom: $spacing-sm;
+    font-size: $text-body-sm-size;
+    line-height: 1.7;
+    color: $color-muted;
+    scroll-margin-top: calc(#{$nav-height} + #{$spacing-lg});
+  }
+
+  .chapter__body :global(.footnotes p) { margin: 0; }
+  .chapter__body :global(.footnotes strong) { font-weight: 500; color: $color-body; }
+
+  @media (max-width: 1023px) {
+    .chapter__grid,
+    .chapter--appendix .chapter__grid { grid-template-columns: minmax(0, 720px); }
+
+    .chapter__head { display: block; }
+    .chapter__body,
+    .chapter__foot,
+    .chapter__rail,
+    .chapter--a-article-mapping-table .chapter__body,
+    .chapter--a-article-mapping-table .chapter__foot { grid-column: 1; }
+
+    .chapter__mark {
+      font-size: 88px;
+      letter-spacing: -4px;
+      margin: 0 0 $spacing-lg;
+    }
+
+    .chapter__rail {
+      margin-bottom: $spacing-xl;
+
+      details { position: static; }
+
+      summary {
+        display: flex;
+        justify-content: space-between;
+        margin: 0;
+        padding: $spacing-sm 0;
+        cursor: pointer;
+        pointer-events: auto;
+
+        &::after { content: '펼치기'; font-weight: 400; color: $book-link; }
+      }
+
+      details[open] summary::after { content: '접기'; }
+    }
+  }
+
+  @media (max-width: 767px) {
+    .chapter { padding: $spacing-xxl 0 $spacing-section; }
+
+    .chapter__head {
+      padding-bottom: $spacing-xl;
+      margin-bottom: $spacing-lg;
+    }
+
+    .chapter__title {
+      font-size: 30px;
+      line-height: 1.38;
+      letter-spacing: -1px;
+    }
+
+    .chapter__summary { margin-top: $spacing-lg; font-size: 18px; }
+    .chapter__body { line-height: 1.8; }
+    .chapter__body :global(h2) { font-size: 23px; }
+
+    // 표를 한 줄씩 묶음으로 쌓는다
+    .chapter__body :global(table),
+    .chapter__body :global(tbody),
+    .chapter__body :global(tr),
+    .chapter__body :global(td) { display: block; }
+
+    .chapter__body :global(thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .chapter__body :global(tr) {
+      padding: $spacing-md 0;
+      border-bottom: 1px solid $color-hairline;
+    }
+
+    .chapter__body :global(tr:last-child) { border-bottom: 0; }
+
+    .chapter__body :global(td) {
+      position: relative;
+      padding: 3px 0 3px 92px;
+      border: 0;
+
+      &::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        width: 80px;
+        color: $color-muted;
+        font-size: $text-body-sm-size;
+        line-height: 1.7;
+      }
+    }
+
+    .chapter__body :global(td:first-child) {
+      display: block;
+      padding: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+
+      &::before { content: none; }
+    }
+
+    .chapter__body :global(td.is-empty) { display: none; }
+
+    .chapter__body :global(.gate) { grid-template-columns: 34px minmax(0, 1fr); column-gap: $spacing-sm; }
+    .chapter__body :global(.gate:not(:last-child)::before) { left: 16px; }
+    .chapter__body :global(.gate__body) { padding: $spacing-md; }
+    .chapter__body :global(.gate__no:not(.gate__no--text)) { font-size: 22px; }
+
+    .chapter__body :global(.further) {
+      margin-inline: -$spacing-md;
+      padding: $spacing-xl $spacing-md;
+      border-radius: 0;
+    }
+
+    .chapter__body :global(.term) { grid-template-columns: minmax(0, 1fr); row-gap: $spacing-xxs; }
+    .chapter__body :global(.term__en) { display: inline; margin-left: $spacing-xs; }
+
+    .chapter__pager { grid-template-columns: 1fr; gap: $spacing-lg; }
+    .chapter__pager .is-next { grid-column: 1; }
   }
 </style>

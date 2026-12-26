@@ -1,0 +1,8 @@
+// 책 『신뢰의 설계자들』 쪽에서만 쓰는 글꼴.
+// 기본 글꼴(Cormorant Garamond, Inter)에는 한글이 없어 기기마다 다른 글꼴로 바뀐다.
+// 책 쪽은 한글 글꼴을 함께 불러와 어느 기기에서나 같은 모양으로 보이게 한다.
+@use 'tokens' as *;
+
+$book-serif: 'Noto Serif KR', $font-display;
+$book-sans: 'IBM Plex Sans KR', $font-body;
+$book-link: $color-primary-active;   // 크림 바탕에서 글자로 읽히는 대비를 확보한다

@@ -13,13 +13,9 @@ interface Props {
   tags?: string[];
   toc?: boolean;
   routePath?: string;
-  headTitle?: string;   // <title>용. 없으면 title
-  kicker?: string;      // h1 위 소속 표시 (예: 책 이름과 장 번호)
-  listHref?: string;
-  jsonLd?: object;
 }
 
-const { title, description, pubDate, lastModified, categories = [], tags = [], toc = false, routePath, headTitle, kicker, listHref = '/posts/', jsonLd } = Astro.props;
+const { title, description, pubDate, lastModified, categories = [], tags = [], toc = false, routePath } = Astro.props;
 
 function safeIsoString(d: Date | string | null | undefined): string | undefined {
   if (!d) return undefined;
@@ -43,13 +39,12 @@ const dateStr = formatDate(pubDate) || formatDate(lastModified);
 ---
 
 <BaseLayout
-  title={headTitle ?? title}
+  title={title}
   description={description ?? undefined}
   type="article"
   canonicalUrl={canonicalPath}
   publishedTime={publishedTime}
   modifiedTime={modifiedTime}
-  jsonLd={jsonLd}
 >
   <div class="post-page">
     <div class="container">
@@ -59,7 +54,7 @@ const dateStr = formatDate(pubDate) || formatDate(lastModified);
           <div class="post__nav">
             <button type="button" class="post__nav-link" onclick="history.back()">← 뒤로가기</button>
             <a href="/" class="post__nav-link">홈으로</a>
-            <a href={listHref} class="post__nav-link">목록으로 →</a>
+            <a href="/posts/" class="post__nav-link">목록으로 →</a>
             <div class="post__progress-track">
               <div class="post__progress-fill" id="post-progress-fill"></div>
             </div>
@@ -72,7 +67,6 @@ const dateStr = formatDate(pubDate) || formatDate(lastModified);
               ))}
               {dateStr && <time class="post__date">{dateStr}</time>}
             </div>
-            {kicker && <p class="post__kicker">{kicker}</p>}
             <h1 class="post__title">{title}</h1>
             {description && <p class="post__lead">{description}</p>}
           </header>
@@ -213,14 +207,6 @@ const dateStr = formatDate(pubDate) || formatDate(lastModified);
       font-family: $font-body;
       font-size: $text-body-sm-size;
       color: $color-muted;
-    }
-
-    &__kicker {
-      font-family: $font-body;
-      font-size: $text-body-sm-size;
-      color: $color-muted;
-      margin: 0 0 $spacing-sm;
-      word-break: keep-all;
     }
 
     &__title {

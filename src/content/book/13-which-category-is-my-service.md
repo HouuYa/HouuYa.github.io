@@ -28,19 +28,13 @@ AI 규제의 첫 단계가 정확히 이 구조다.
 EU AI Act의 분류는 위에서부터 차례로 묻는 구조다.  
 그런데 도중에 멈추는 곳은 첫 관문 하나뿐이다.
 
-- ① <strong>금지 목록(열 가지)에 걸리는가</strong>
-  - 예 → EU 시장 출시 불가. 여기서 끝
-  - 아니오 → ②로
-- ② <strong>Annex I 제품(또는 안전부품)이고, 제3자 적합성평가 대상인가</strong>
-  - 예 → 고위험. 그 제품법과 AI Act를 함께 통과
-  - 아니오 → ③로
-- ③ <strong>Annex III 여덟 영역에 해당하는가</strong>
-  - 예 → 고위험. AI Act 고위험 요건 전면 적용
-  - 아니오 → ④로
-- ④ <strong>알려야 하는 AI인가</strong> (챗봇 · 합성 콘텐츠 · 딥페이크 · 감정인식)
-  - 예 → 고지·표시 의무 (②③에 걸렸어도 이 의무는 따로 진다)
-- ⑤ <strong>범용 AI 모델인가</strong>
-  - 예 → 모델 공급자 의무. 누적 연산량 10²⁵ 초과는 시스템적 리스크로 추정
+<ol class="gates" aria-label="EU AI Act의 다섯 관문">
+<li class="gate gate--stop"><span class="gate__no">①</span><div class="gate__body"><p class="gate__q">금지 목록(열 가지)에 걸리는가</p><ul class="gate__outs"><li class="gate__out gate__out--stop"><span class="gate__ans">예</span><span>EU 시장 출시 불가. 여기서 끝</span></li><li class="gate__out gate__out--next"><span class="gate__ans">아니오</span><span>②로</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">②</span><div class="gate__body"><p class="gate__q">Annex I 제품(또는 안전부품)이고, 제3자 적합성평가 대상인가</p><ul class="gate__outs"><li class="gate__out gate__out--duty"><span class="gate__ans">예</span><span>고위험. 그 제품법과 AI Act를 함께 통과</span></li><li class="gate__out gate__out--next"><span class="gate__ans">아니오</span><span>③으로</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">③</span><div class="gate__body"><p class="gate__q">Annex III 여덟 영역에 해당하는가</p><ul class="gate__outs"><li class="gate__out gate__out--duty"><span class="gate__ans">예</span><span>고위험. AI Act 고위험 요건 전면 적용</span></li><li class="gate__out gate__out--next"><span class="gate__ans">아니오</span><span>④로</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">④</span><div class="gate__body"><p class="gate__q">알려야 하는 AI인가</p><p class="gate__note">챗봇, 합성 콘텐츠, 딥페이크, 감정인식</p><ul class="gate__outs"><li class="gate__out gate__out--duty"><span class="gate__ans">예</span><span>고지·표시 의무. ②③에 걸렸어도 이 의무는 따로 진다</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">⑤</span><div class="gate__body"><p class="gate__q">범용 AI 모델인가</p><ul class="gate__outs"><li class="gate__out gate__out--duty"><span class="gate__ans">예</span><span>모델 공급자 의무. 누적 연산량 10<sup>25</sup> 초과는 시스템적 리스크로 추정</span></li></ul></div></li>
+</ol>
 
 어디에도 걸리지 않으면 AI Act상 의무가 없다.
 
@@ -98,23 +92,13 @@ EU AI Act의 분류는 위에서부터 차례로 묻는 구조다.
 우리나라 인공지능기본법은 순서도를 따라 내려가지 않고, 목록과 대조한다.  
 관문은 넷이고, 그중 하나는 칸만 있고 항목이 없다.[^4]
 
-<strong>문 앞. 이 법이 적용되는가</strong> (제4조)
-
-- 국외에서 한 일도 국내 시장·이용자에 영향이 있으면 적용
-- 국방·안보 목적으로만 쓰는 AI 중 대통령령이 정한 것은 제외
-
-<!-- 관문 -->
-
-- ① <strong>금지 목록</strong>
-  - 없음 (0개)
-- ② <strong>고영향 인공지능인가</strong> (제2조제4호) 법이 정한 열 개 영역에 해당하고, 생명·신체 안전이나 기본권에 중대한 영향을 줄 우려가 있는가
-  - 해당 → 제34조 여섯 책무 + 제31조 사전 고지 + 제35조 영향평가(노력)
-  - 미해당 → 이 관문의 의무 없음
-- ③ <strong>투명성 대상인가</strong> (제31조)
-  - 생성형 AI → 사전 고지 + 결과물이 AI 생성임을 표시
-  - 실제와 구분하기 어려운 음향·이미지·영상 → 명확한 고지·표시
-- ④ <strong>고성능 AI인가</strong> (제32조 · 시행령 제24조)
-  - 세 요건을 모두 충족 → 위험 식별·관리 이행 + 결과를 장관에게 제출
+<ol class="gates" aria-label="우리나라 인공지능기본법의 네 관문">
+<li class="gate"><span class="gate__no gate__no--text">문 앞</span><div class="gate__body"><p class="gate__q">이 법이 적용되는가</p><p class="gate__note">제4조</p><ul class="gate__outs"><li class="gate__out gate__out--none"><span class="gate__ans">적용</span><span>국외에서 한 일도 국내 시장·이용자에 영향이 있으면 적용</span></li><li class="gate__out gate__out--none"><span class="gate__ans">제외</span><span>국방·안보 목적으로만 쓰는 AI 중 대통령령이 정한 것</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">①</span><div class="gate__body"><p class="gate__q">금지 목록</p><ul class="gate__outs"><li class="gate__out gate__out--none"><span>없음 (0개)</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">②</span><div class="gate__body"><p class="gate__q">고영향 인공지능인가</p><p class="gate__note">제2조제4호. 법이 정한 열 개 영역에 해당하고, 생명·신체 안전이나 기본권에 중대한 영향을 줄 우려가 있는가</p><ul class="gate__outs"><li class="gate__out gate__out--duty"><span class="gate__ans">해당</span><span>제34조 여섯 책무, 제31조 사전 고지, 제35조 영향평가(노력)</span></li><li class="gate__out gate__out--next"><span class="gate__ans">미해당</span><span>이 관문의 의무 없음</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">③</span><div class="gate__body"><p class="gate__q">투명성 대상인가</p><p class="gate__note">제31조</p><ul class="gate__outs"><li class="gate__out gate__out--duty gate__out--long"><span class="gate__ans">생성형 AI</span><span>사전 고지와 결과물이 AI 생성임을 표시</span></li><li class="gate__out gate__out--duty gate__out--long"><span class="gate__ans">실제와 구분하기 어려운 음향·이미지·영상</span><span>명확한 고지·표시</span></li></ul></div></li>
+<li class="gate"><span class="gate__no">④</span><div class="gate__body"><p class="gate__q">고성능 AI인가</p><p class="gate__note">제32조, 시행령 제24조</p><ul class="gate__outs"><li class="gate__out gate__out--duty gate__out--long"><span class="gate__ans">세 요건 모두 충족</span><span>위험 식별·관리 이행, 결과를 장관에게 제출</span></li></ul></div></li>
+</ol>
 
 ①은 비어 있다.  
 금지 조항이 없다고 해서 EU가 금지한 행위들이 우리나라에서 합법이라는 뜻은 아니다.  
@@ -139,7 +123,7 @@ EU와 달리 <strong>"제품에 붙은 AI"와 "독립 소프트웨어 AI"를 나
 
 ③과 ④는 이 목록과 별개로 걸린다.  
 생성형 AI라면 결과물 표시 의무가 붙는다(제31조).  
-안전성 확보 의무(제32조)는 누적 연산량이 10²⁶ 부동소수점연산 이상일 때 붙지만, 연산량만으로 정해지지 않는다.  
+안전성 확보 의무(제32조)는 누적 연산량이 10<sup>26</sup> 부동소수점연산 이상일 때 붙지만, 연산량만으로 정해지지 않는다.  
 최첨단 기술을 적용했을 것, 사람의 생명·신체와 기본권에 광범위하고 중대한 영향을 미칠 우려가 있을 것까지 세 요건을 모두 채워야 한다([8장](/e-6-%ED%94%84%EB%A1%A0%ED%8B%B0%EC%96%B4%EC%9D%98-%EB%AC%B8%ED%84%B1/)).
 
 관문끼리는 겹친다.  
@@ -157,7 +141,7 @@ EU와 달리 <strong>"제품에 붙은 AI"와 "독립 소프트웨어 AI"를 나
 | 제품에 든 AI를 따로 보는가 | 본다. Annex I 안전부품 | 보지 않는다 |
 | 고위험·고영향으로 묶는 영역 | Annex III 여덟 영역 | 열 개 영역(카목은 대통령령 위임) + 중대성 판단 |
 | 알릴 의무는 무엇인가 | 챗봇·합성 콘텐츠·딥페이크·감정인식 | 고영향·생성형 사전 고지, 결과물 표시, 딥페이크 고지 |
-| 큰 모델에 붙는 조건은 무엇인가 | 연산량 10²⁵ 초과는 시스템적 리스크로 추정 | 연산량 10²⁶ 이상 + 최첨단 + 광범위·중대 영향, 셋 모두 |
+| 큰 모델에 붙는 조건은 무엇인가 | 연산량 10<sup>25</sup> 초과는 시스템적 리스크로 추정 | 연산량 10<sup>26</sup> 이상 + 최첨단 + 광범위·중대 영향, 셋 모두 |
 | 중간에 멈추는 관문은 어디인가 | ① 금지 하나 | 없음 |
 
 </div>
@@ -231,7 +215,11 @@ EU는 AI 요건을 기존 제품 법령의 절차 안에 넣어, 제조사가 �
 우리나라는 평가마다 근거 법이 따로 있다.  
 실무에서는 <strong>별도 절차마다 같은 정보를 거듭 제출해야 할 수 있다</strong>는 뜻이다.
 
-## [한 걸음 더] 같은 자기 판정, 다른 사후 검증
+<section class="further">
+
+<p class="further__tag">한 걸음 더: 지은이의 해석</p>
+
+## 같은 자기 판정, 다른 사후 검증
 
 두 법 모두 1차 판정을 사업자에게 맡긴다.  
 [0-2장](/a-4-%EC%A0%9C%ED%92%88%EC%9D%B4-%ED%8C%94%EB%A6%B0-%EB%92%A4%EA%B0%80-%EB%8D%94-%EB%AC%B4%EC%84%AD%EB%8B%A4/)에서 본 40년 전통의 연장이다.  
@@ -257,25 +245,29 @@ EU에서는 시장감시당국이 출시 전에 남긴 판정 기록을 요구�
 그래서 무엇을 만들어야 하는가.  
 [14장](/book/14-minimum-common-compliance/)에서 두 법을 한꺼번에 맞추는 작업 순서를 살펴본다.
 
----
+</section>
 
-<strong>실무자를 위한 체크박스</strong>
+<section class="checklist">
 
-- [ ] 우리 조직이 만들거나 사용하는 AI 기능을 <strong>기능 단위로</strong> 나열했는가 — 제품 단위가 아니라 기능 단위여야 한다
-- [ ] 각 기능마다 EU 다섯 관문과 우리나라 네 관문을 따로 통과시켜 봤는가 — 어느 한 관문에서 걸렸다고 나머지를 건너뛰지 않았는가(EU는 ①만 예외)
-- [ ] 우리나라 고영향 판정에서 영역 해당 여부와 <strong>중대한 영향 우려</strong>를 따로 검토했는가
-- [ ] 조화법령 제품에 들어간 AI라면, 해당 AI의 <strong>의도된 목적</strong>이 안전인지 편의인지 문서로 정리했는가 (2026년 개정으로 갈리는 지점)
-- [ ] AI가 들어간 제품이 식약처 소관(의료기기 등)인지, 공산품인지 확인했는가 — 걸리는 국내 잣대가 달라진다
-- [ ] 고위험·고영향이 아니라고 판단한 기능이 있다면, 판단 근거를 <strong>지금</strong> 문서로 남겨 두었는가
-- [ ] 판정 결과를 제품 출시·업데이트 절차에 연결해 두었는가 — 기능이 추가되면 판정도 다시 해야 한다([5장](/b-3-ai%EA%B0%80-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8%EB%90%98%EB%A9%B4-%EC%9D%B8%EC%A6%9D%EC%9D%84-%EB%8B%A4%EC%8B%9C-%EB%B0%9B%EC%95%84%EC%95%BC-%ED%95%98%EB%82%98/))
+## 실무자를 위한 체크박스
+
+- 우리 조직이 만들거나 사용하는 AI 기능을 <strong>기능 단위로</strong> 나열했는가 — 제품 단위가 아니라 기능 단위여야 한다
+- 각 기능마다 EU 다섯 관문과 우리나라 네 관문을 따로 통과시켜 봤는가 — 어느 한 관문에서 걸렸다고 나머지를 건너뛰지 않았는가(EU는 ①만 예외)
+- 우리나라 고영향 판정에서 영역 해당 여부와 <strong>중대한 영향 우려</strong>를 따로 검토했는가
+- 조화법령 제품에 들어간 AI라면, 해당 AI의 <strong>의도된 목적</strong>이 안전인지 편의인지 문서로 정리했는가 (2026년 개정으로 갈리는 지점)
+- AI가 들어간 제품이 식약처 소관(의료기기 등)인지, 공산품인지 확인했는가 — 걸리는 국내 잣대가 달라진다
+- 고위험·고영향이 아니라고 판단한 기능이 있다면, 판단 근거를 <strong>지금</strong> 문서로 남겨 두었는가
+- 판정 결과를 제품 출시·업데이트 절차에 연결해 두었는가 — 기능이 추가되면 판정도 다시 해야 한다([5장](/b-3-ai%EA%B0%80-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8%EB%90%98%EB%A9%B4-%EC%9D%B8%EC%A6%9D%EC%9D%84-%EB%8B%A4%EC%8B%9C-%EB%B0%9B%EC%95%84%EC%95%BC-%ED%95%98%EB%82%98/))
+
+</section>
 
 [^1]: AI Act Article 5(1)(a)~(h)의 여덟 가지와, Regulation (EU) 2026/1744 Article 1(7)이 신설한 5(1)(ba)·(bb)<br>뒤의 둘은 2026-12-02부터 적용된다(상세는 [4장](/e-3-eu%EB%8A%94-10%EA%B0%9C%EB%A5%BC-%EA%B8%88%EC%A7%80%ED%96%88%EA%B3%A0-%ED%95%9C%EA%B5%AD%EC%9D%80-0%EA%B0%9C%EB%8B%A4/) 각주 2)<br>세 번째 관문의 여덟 영역은 Annex III 제1~8호<br>2026-09-21 EUR-Lex CELLAR 원문(CELEX 32024R1689)으로 대조했다
 
-[^2]: AI Act Article 50(6) — 투명성 의무는 제3장(고위험 요건·의무)에 영향을 주지 않는다<br>Article 51(2) — 학습에 쓴 누적 연산량이 10²⁵ 부동소수점연산을 초과하면 고영향 능력(high-impact capabilities)이 있는 것으로 추정한다<br>2026-09-21 CELLAR 원문 대조
+[^2]: AI Act Article 50(6) — 투명성 의무는 제3장(고위험 요건·의무)에 영향을 주지 않는다<br>Article 51(2) — 학습에 쓴 누적 연산량이 10<sup>25</sup> 부동소수점연산을 초과하면 고영향 능력(high-impact capabilities)이 있는 것으로 추정한다<br>2026-09-21 CELLAR 원문 대조
 
 [^3]: Regulation (EU) 2026/1744(Digital Omnibus on AI) Article 1(4)(a)·1(8), AI Act Article 3(14) 개정 및 Article 6(1a)~(1c) 신설<br>발효 2026-07-27<br>개정 제3조(14): "'safety component' means a component of a product or of an AI system which fulfils a safety function for that product or AI system, or the failure or malfunctioning of which endangers the health and safety of persons or property; for the purposes of this definition, a component fulfils a safety function where its intended purpose is to prevent or mitigate risks to health and safety of persons or property" — 안전부품이란 제품이나 AI 시스템에서 안전 기능을 수행하거나, 고장·오작동이 사람의 건강·안전이나 재산을 위태롭게 하는 구성요소를 말한다<br>이 정의에서 구성요소는 그 의도된 목적이 사람의 건강·안전이나 재산에 대한 리스크를 예방하거나 완화하는 것일 때 안전 기능을 수행한다<br>개정 원문은 EU 공식 저장소(CELEX 32026R1744)로 확인했다(2026-09-30)<br>안전 기능은 공급자가 정하는 의도된 목적이며, 조화법령 제품에 통합돼 있다는 사실만으로는 안전 기능을 수행한다고 보지 않는다(전문 (7))
 
-[^4]: 인공지능기본법 제4조·제31조·제32조·제35조<br>시행령 제24조제1항은 누적 연산량 10²⁶ 부동소수점연산 <strong>이상</strong>, 최첨단 인공지능기술 적용, 생명·신체 안전과 기본권에 광범위하고 중대한 영향을 미칠 우려의 세 요건을 <strong>모두</strong> 요구한다<br>연산량 산정 방식 고시(같은 조 제2항)는 2026-09-21 법제처 행정규칙 검색에서 우선구매 확인 고시(제2026-50호) 외에 나타나지 않았다<br>법률 제21311호·시행령 제36580호를 같은 날 대조했다
+[^4]: 인공지능기본법 제4조·제31조·제32조·제35조<br>시행령 제24조제1항은 누적 연산량 10<sup>26</sup> 부동소수점연산 <strong>이상</strong>, 최첨단 인공지능기술 적용, 생명·신체 안전과 기본권에 광범위하고 중대한 영향을 미칠 우려의 세 요건을 <strong>모두</strong> 요구한다<br>연산량 산정 방식 고시(같은 조 제2항)는 2026-09-21 법제처 행정규칙 검색에서 우선구매 확인 고시(제2026-50호) 외에 나타나지 않았다<br>법률 제21311호·시행령 제36580호를 같은 날 대조했다
 
 [^5]: 인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 제2조제4호 가목~차목<br>카목은 대통령령 위임이며 현재 시행령에 추가 지정은 없다
 
