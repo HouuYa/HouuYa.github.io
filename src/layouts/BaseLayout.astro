@@ -11,6 +11,7 @@ interface Props {
   robots?: string;
   publishedTime?: string;
   modifiedTime?: string;
+  jsonLd?: object;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   robots = 'index,follow',
   publishedTime,
   modifiedTime,
+  jsonLd,
 } = Astro.props;
 
 const resolvedCanonical = canonicalUrl ? new URL(canonicalUrl, Astro.site) : new URL(Astro.url.pathname, Astro.site);
@@ -62,6 +64,9 @@ const fullTitle = title === "HouuYa's Blog" ? title : `${title} — HouuYa's Blo
     <!-- Site Verification -->
     <meta name="google-site-verification" content="r05ODoVMblC7lIgWjNBap5vAJS4rMOVxk-SvDu0RM70" />
     <meta name="naver-site-verification" content="56ab65727480fc6d0c7aa58f12e5a2421bbb59a4" />
+
+    <!-- 구조화 데이터 (schema.org) -->
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
 
     <!-- Favicon (오리온 SVG) -->
     <link rel="icon" type="image/svg+xml" href="/assets/images/orion-logo.svg" />

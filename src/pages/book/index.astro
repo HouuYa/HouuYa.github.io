@@ -1,0 +1,194 @@
+---
+// 책 『신뢰의 설계자들』 소개와 차례
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import { book, toc } from '../../data/book';
+
+const description =
+  '우리나라 인공지능기본법과 EU AI Act를 나란히 놓고 읽는 책입니다. 고위험·고영향 AI 판정 순서도, 두 법을 함께 준비하는 순서, 조문 대응표, 시행 일정을 웹에서 바로 볼 수 있습니다.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: book.title,
+  description,
+  inLanguage: 'ko',
+  bookEdition: book.edition,
+  datePublished: book.date,
+  url: new URL('/book/', Astro.site).toString(),
+  author: { '@type': 'Person', name: book.author, url: new URL('/about/', Astro.site).toString() },
+};
+---
+
+<BaseLayout
+  title={`${book.title}: 인공지능기본법과 EU AI Act 비교`}
+  description={description}
+  jsonLd={jsonLd}
+>
+  <Nav />
+  <main class="book">
+    <div class="container">
+      <header class="book__header">
+        <h1 class="book__title">{book.title}</h1>
+        <p class="book__lead">{description}</p>
+        <p class="book__meta">
+          지은이 {book.author} · {book.edition} · 법령 기준일 {book.lawDate}
+        </p>
+        <a href={book.pdf} class="book__pdf">책 전체 PDF 내려받기</a>
+      </header>
+
+      <section class="book__toc">
+        <p class="book__guide">
+          <strong>웹판</strong> 표시가 있는 장은 여기서 바로 읽을 수 있습니다.
+          나머지 장은 같은 주제를 다룬 블로그 글로 이어지며, 책 본문은 PDF에 있습니다.
+          실무에 바로 쓸 내용을 찾는다면 <a href="/book/13-which-category-is-my-service/">13장 판정 순서도</a>부터 읽기를 권합니다.
+        </p>
+        {toc.map(({ part, items }) => (
+          <section class="book__part">
+            <h2 class="book__part-title">{part}</h2>
+            <ul class="book__list">
+              {items.map(({ label, title, desc, slug, post }) => (
+                <li class="book__item">
+                  <span class="book__label">{label}</span>
+                  <div>
+                    <a href={slug ? `/book/${slug}/` : post}>{title}</a>
+                    <span class:list={['book__badge', slug && 'book__badge--web']}>{slug ? '웹판' : '블로그 글'}</span>
+                    {desc && <p class="book__desc">{desc}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+
+      <p class="book__note">
+        지은이 개인의 해석이며 소속 기관의 공식 입장과 관계없습니다.
+        법률 자문이 아니므로 실제 판단 전에는 법령 원문을 확인하기 바랍니다.
+      </p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .book {
+    background: $color-canvas;
+    padding: $spacing-section 0;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+
+    &__header,
+    &__toc,
+    &__note {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+
+    &__title {
+      font-family: $font-display;
+      font-size: $text-display-lg-size;
+      font-weight: $font-display-weight;
+      line-height: $text-display-lg-lh;
+      letter-spacing: $text-display-lg-ls;
+      color: $color-ink;
+      margin: 0 0 $spacing-md;
+    }
+
+    &__lead {
+      font-size: 18px;
+      line-height: 1.6;
+      color: $color-body-strong;
+    }
+
+    &__meta {
+      font-size: $text-body-sm-size;
+      color: $color-muted;
+    }
+
+    &__pdf {
+      font-weight: 500;
+      text-decoration: underline;
+    }
+
+    &__toc {
+      margin-top: $spacing-xxl;
+      padding: $spacing-xl;
+      background: $color-surface-card;
+      border-radius: $rounded-lg;
+    }
+
+    &__guide {
+      font-size: $text-body-sm-size;
+
+      strong { font-weight: 500; }
+    }
+
+    &__part-title {
+      font-family: $font-display;
+      font-size: $text-display-sm-size;
+      font-weight: $font-display-weight;
+      line-height: $text-display-sm-lh;
+      letter-spacing: $text-display-sm-ls;
+      color: $color-ink;
+      margin: $spacing-xl 0 $spacing-md;
+    }
+
+    &__list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    &__item {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: $spacing-sm;
+      margin-bottom: $spacing-sm;
+    }
+
+    &__label {
+      font-size: $text-body-sm-size;
+      color: $color-muted;
+    }
+
+    &__badge {
+      display: inline-block;
+      margin-left: $spacing-xs;
+      padding: 1px 8px;
+      border-radius: $rounded-pill;
+      border: 1px solid $color-muted-soft;
+      font-size: $text-caption-size;
+      color: $color-muted;
+      white-space: nowrap;
+
+      &--web {
+        background: $color-surface-dark;
+        border-color: $color-surface-dark;
+        color: $color-on-dark;
+      }
+    }
+
+    &__desc {
+      margin: 2px 0 0;
+      font-size: $text-body-sm-size;
+      color: $color-body;
+    }
+
+    &__note {
+      margin-top: $spacing-xl;
+      font-size: $text-body-sm-size;
+      color: $color-muted;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .book__title {
+      font-size: $text-display-md-size;
+      letter-spacing: $text-display-md-ls;
+    }
+
+    .book__toc { padding: $spacing-lg $spacing-md; }
+  }
+</style>

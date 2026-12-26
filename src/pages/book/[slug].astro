@@ -1,0 +1,104 @@
+---
+// 책 『신뢰의 설계자들』 웹판의 장·부록 쪽
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { book } from '../../data/book';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('book')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: all[i - 1], next: all[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { title, chapter, originalTitle, description } = entry.data;
+const { Content } = await render(entry);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'ko',
+  url: new URL(`/book/${entry.id}/`, Astro.site).toString(),
+  datePublished: book.date,
+  author: { '@type': 'Person', name: book.author, url: new URL('/about/', Astro.site).toString() },
+  isPartOf: { '@type': 'Book', name: book.title, url: new URL('/book/', Astro.site).toString() },
+};
+---
+
+<PostLayout
+  title={title}
+  headTitle={`${title} | ${book.title}`}
+  kicker={`『${book.title}』 ${chapter}. ${originalTitle}`}
+  description={description}
+  pubDate={book.date}
+  routePath={`book/${entry.id}`}
+  listHref="/book/"
+  jsonLd={jsonLd}
+>
+  <div class:list={['book-body', `book-body--${entry.id}`]}>
+    <Content />
+  </div>
+
+  <aside class="book-note">
+    {book.edition}, 법령 기준일 {book.lawDate}. 이 날짜 뒤에 바뀐 법령은 반영하지 않았습니다.
+    지은이 개인의 해석이며 소속 기관의 공식 입장과 관계없습니다. 법률 자문이 아니므로 실제 판단 전에는 법령 원문을 확인하기 바랍니다.
+  </aside>
+
+  <nav class="book-pager" aria-label="책 안에서 이동">
+    {prev && <a href={`/book/${prev.id}/`}>← {prev.data.chapter}. {prev.data.title}</a>}
+    <a href="/book/">책 차례</a>
+    {next && <a href={`/book/${next.id}/`}>{next.data.chapter}. {next.data.title} →</a>}
+  </nav>
+</PostLayout>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  // 표는 좁은 화면에서 글자를 쪼개지 않고 표 안에서 옆으로 민다
+  .book-body :global(.table-scroll) {
+    overflow-x: auto;
+    margin: $spacing-xl 0;
+  }
+
+  .book-body :global(.table-scroll table) {
+    min-width: 560px;
+    margin: 0;
+  }
+
+  .book-body--a-article-mapping-table :global(.table-scroll table) {
+    min-width: 860px;
+  }
+
+  .book-body--a-article-mapping-table :global(td:first-child) {
+    min-width: 96px;
+  }
+
+  .book-body--b-timeline-2026-2030 :global(td:first-child) {
+    min-width: 124px;
+  }
+
+  .book-note {
+    margin-top: $spacing-xxl;
+    padding: $spacing-lg;
+    background: $color-surface-card;
+    border-radius: $rounded-lg;
+    font-size: $text-body-sm-size;
+    line-height: 1.6;
+    color: $color-body;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  .book-pager {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    margin-top: $spacing-xl;
+    font-size: $text-body-sm-size;
+    word-break: keep-all;
+  }
+</style>
