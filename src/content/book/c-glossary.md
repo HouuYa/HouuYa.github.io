@@ -197,7 +197,7 @@ AI 시스템(챗봇·채용 심사 도구처럼 실제로 결과를 내놓는 �
 <div class="term">
 <p class="term__name">실행규범<span class="term__en">Code of Practice</span></p>
 
-범용 AI 모델 공급자가 자율로 서명하는 문서. 서명하지 않으면 같은 의무를 혼자 입증해야 한다. Code of Practice. ([7](/e-5-%EC%9E%90%EC%9C%A8%EC%9D%98-%EC%96%BC%EA%B5%B4%EC%9D%84-%ED%95%9C-%EA%B7%9C%EC%A0%9C/)·[8](/e-6-%ED%94%84%EB%A1%A0%ED%8B%B0%EC%96%B4%EC%9D%98-%EB%AC%B8%ED%84%B1/)·[11장](/book/11-two-ways-to-regulate/))
+범용 AI 모델 공급자가 자율로 서명하는 문서. 서명하지 않으면 같은 의무를 혼자 입증해야 한다. ([7](/e-5-%EC%9E%90%EC%9C%A8%EC%9D%98-%EC%96%BC%EA%B5%B4%EC%9D%84-%ED%95%9C-%EA%B7%9C%EC%A0%9C/)·[8](/e-6-%ED%94%84%EB%A1%A0%ED%8B%B0%EC%96%B4%EC%9D%98-%EB%AC%B8%ED%84%B1/)·[11장](/book/11-two-ways-to-regulate/))
 
 </div>
 
@@ -376,7 +376,7 @@ AI 관리시스템 국제표준. 현재 인증받을 수 있는 유일한 AI 관
 <div class="term">
 <p class="term__name">NLF</p>
 
-New Legislative Framework. 1985년의 New Approach, 1989년의 모듈, 2008년의 인정·시장감시를 하나로 묶은 유럽 제품안전의 공통 문법. ([0-1](/a-1-why-europe-law-has-no-spec/), [2장](/b-1-ai-act%EB%8A%94-nlf-%EC%9C%84%EC%97%90-ai-%EC%B1%95%ED%84%B0%EB%A5%BC-%EC%96%B9%EC%9D%80-%EA%B2%83%EC%9D%B4%EB%8B%A4/))
+New Legislative Framework. 1985년의 New Approach, 1989년의 모듈, 2008년의 인정·시장감시를 하나로 묶은 유럽 제품안전의 공통 틀. ([0-1](/a-1-why-europe-law-has-no-spec/), [2장](/b-1-ai-act%EB%8A%94-nlf-%EC%9C%84%EC%97%90-ai-%EC%B1%95%ED%84%B0%EB%A5%BC-%EC%96%B9%EC%9D%80-%EA%B2%83%EC%9D%B4%EB%8B%A4/))
 
 </div>
 
