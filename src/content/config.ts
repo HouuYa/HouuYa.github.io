@@ -36,4 +36,16 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+// 책 『신뢰의 설계자들』 웹판. 원고에서 변환한 파일이므로 직접 고치지 않는다.
+const book = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/book' }),
+  schema: z.object({
+    title: z.string(),
+    chapter: z.string(),
+    originalTitle: z.string(),
+    description: z.string(),
+    order: z.number(),
+  }),
+});
+
+export const collections = { posts, book };
